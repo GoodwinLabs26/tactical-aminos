@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import vm from 'node:vm';
 
-test('account gate, cart, discounts, preview checkout and scoped cart restoration',async()=>{
+for(const referral of ['', '?ref=TEST10'])test('account gate, cart, discounts and restoration'+(referral?' with affiliate link':''),async()=>{
   const root=path.resolve(new URL('..',import.meta.url).pathname);
   const html=await fs.readFile(path.join(root,'index.html'),'utf8');
   const elements=new Map();
@@ -15,11 +15,16 @@ test('account gate, cart, discounts, preview checkout and scoped cart restoratio
   const openShop=[element('openShop')],storage=new Map(),events=new Map();
   let hash='',watcher,profile=null,placeCalls=0;
   const user={uid:'test-user',email:'test@example.com',displayName:'Test Member'};
-  const context=vm.createContext({console,Date,String,Intl,Number,Map,Set,JSON,setTimeout,clearTimeout,location:{get hash(){return hash;},set hash(value){hash=value.startsWith('#')?value:'#'+value;setTimeout(()=>events.get('hashchange')?.(),0);}},sessionStorage:{getItem:key=>storage.get(key) || null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)},document:{addEventListener(){},title:'',getElementById:id=>{assert(elements.has(id),`Missing element ${id}`);return elements.get(id);},querySelector:selector=>selector.includes('paymentMethod')?payments.find(item=>item.checked):element('selector'),querySelectorAll:selector=>selector==='[data-route]'?[]:selector==='[data-open-shop]'?openShop:selector==='input[name="promotion"]'?promotions:selector==='input[name="paymentMethod"]'?payments:[]},window:{addEventListener:(type,fn)=>events.set(type,fn),scrollTo(){}}});
+  const context=vm.createContext({console,Date,String,Intl,Number,Map,Set,JSON,URLSearchParams,setTimeout,clearTimeout,localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)},location:{search:referral,get hash(){return hash;},set hash(value){hash=value.startsWith('#')?value:'#'+value;setTimeout(()=>events.get('hashchange')?.(),0);}},sessionStorage:{getItem:key=>storage.get(key) || null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)},document:{addEventListener(){},title:'',getElementById:id=>{assert(elements.has(id),`Missing element ${id}`);return elements.get(id);},querySelector:selector=>selector.includes('paymentMethod')?payments.find(item=>item.checked):element('selector'),querySelectorAll:selector=>selector==='[data-route]'?[]:selector==='[data-open-shop]'?openShop:selector==='input[name="promotion"]'?promotions:selector==='input[name="paymentMethod"]'?payments:[]},window:{addEventListener:(type,fn)=>events.set(type,fn),scrollTo(){}}});
   const api={watchSession:fn=>{watcher=fn;setTimeout(()=>fn(null),0);},signup:async()=>{await watcher(user);return user;},login:async()=>{await watcher(user);return {user};},logout:async()=>watcher(null),getProfile:async()=>profile,confirmMembership:async()=>{profile={name:'Test Member',ageConfirmed:true,researchOnlyAccepted:true};return profile;},getSavedAddress:async()=>null,saveAddress:async()=>{},removeAddress:async()=>{},resetPassword:async()=>{},placeOrder:async()=>{placeCalls++;}};
   const mock=new vm.SyntheticModule(Object.keys(api),function(){for(const[key,value]of Object.entries(api))this.setExport(key,value);},{context});await mock.link(()=>{});await mock.evaluate();
-  const modules=new Map();
-  async function load(filename){if(modules.has(filename))return modules.get(filename);let source=await fs.readFile(filename,'utf8');if(path.basename(filename)==='site-settings.js')source=source.replace(/previewCheckout:\s*false/, 'previewCheckout: true');const module=new vm.SourceTextModule(source,{context,identifier:filename,importModuleDynamically:async()=>mock});modules.set(filename,module);return module;}
+  const modules=new Map(),loadingModules=new Map();
+  function load(filename){
+    if(loadingModules.has(filename))return loadingModules.get(filename);
+    const pending=(async()=>{let source=await fs.readFile(filename,'utf8');if(path.basename(filename)==='site-settings.js')source=source.replace(/previewCheckout:\s*false/, 'previewCheckout: true');const module=new vm.SourceTextModule(source,{context,identifier:filename,importModuleDynamically:async()=>mock});modules.set(filename,module);return module;})();
+    loadingModules.set(filename,pending);return pending;
+  }
+
   const app=await load(path.join(root,'app.js'));await app.link((specifier,parent)=>load(path.resolve(path.dirname(parent.identifier),specifier)));await app.evaluate();
   const pause=()=>new Promise(resolve=>setTimeout(resolve,10));await pause();
   assert.doesNotMatch(elements.get('paymentInstructions').textContent,/@Mark-Williams-1389/);
@@ -41,6 +46,8 @@ test('account gate, cart, discounts, preview checkout and scoped cart restoratio
   el('productSort').value='name';await trigger('productSort','change');
   await trigger('productGrid','click',{target:{closest:selector=>selector==='[data-add-product]'?{...element('add-bpc157'),dataset:{addProduct:'bpc157'}}:null}});
   await trigger('productGrid','click',{target:{closest:selector=>selector==='[data-add-product]'?{dataset:{addProduct:'missing-product'}}:null}});
+  await pause();
+  if(referral){assert.equal(el('promoCode').value,'TEST10');assert.match(el('promoMessage').textContent,/TEST10 applied/);assert.equal(el('affiliateCartNotice').hidden,false);assert.match(el('affiliateCartNotice').textContent,/TEST10 is applied: 10%/);await promotions[0].listeners.change();}
   assert.match(el('cartFeedback').textContent,/BPC-157 10mg added/);
   assert.match(el('cartFeedback').textContent,/✓ BPC-157 10mg added to your cart/);
   assert.equal(Number(el('cartCount').textContent),1);await trigger('cartButton');await pause();assert.equal(el('cartView').hidden,false);assert.match(el('orderTotals').innerHTML,/\$42.20/);
@@ -54,6 +61,7 @@ test('account gate, cart, discounts, preview checkout and scoped cart restoratio
   const restored=JSON.parse(storage.get('ta-cart-v2:'+user.uid));restored.push({productId:'missing-product',quantity:1});storage.set('ta-cart-v2:'+user.uid,JSON.stringify(restored));
   await trigger('signInTab');el('email').value=user.email;el('password').value='TestPass123!';await trigger('authForm','submit');await pause();assert.equal(Number(el('cartCount').textContent),5);
   assert(![...storage.values()].some(value=>value.includes('123 Sample St')||value.includes('TestPass123!')));
+  await pause();
   const catalogModule=modules.get(path.join(root,'catalog.js'));
   const saleProduct=catalogModule.namespace.products.find(p=>p.id==='r3-30');
   saleProduct.sale={enabled:true,priceCents:16500,startsAtMs:null,endsAtMs:null,title:'Flash sale',allowAdditionalDiscounts:false};

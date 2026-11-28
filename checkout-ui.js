@@ -1,3 +1,4 @@
+import {captureReferral} from './affiliate-links.js';
 import {productPackageUnit} from './catalog.js';
 import {isProductReady,productPriceCents,productCurrentPriceCents,productSale} from './product-availability.js';
 import { calculateQuote, validateCustomer } from './shared/checkout-core.js';
@@ -8,6 +9,10 @@ const escape = value => String(value).replace(/[&<>"']/g, character => ({ '&':'&
 const dollars = cents => new Intl.NumberFormat('en-US', { style:'currency', currency:'USD' }).format(cents / 100);
 export function initCheckout({ products: initialProducts, getService, onCatalog }) {
   let products = initialProducts, user = null, memberProfile = null, cart = new Map(), promotion = 'first', promo = null, firstOrderEligible = true, quote = null, serverQuote = null, sending = false, historyGeneration = 0;
+  let referralStorage;try{referralStorage=globalThis.localStorage;}catch{}
+  const linkedCode=captureReferral({search:globalThis.location?.search||'',storage:referralStorage});
+  let referralChosen=false,referralAttempt='',promoBusy=false;
+  function queueReferral(){Promise.resolve().then(()=>{if(!linkedCode||referralChosen||!user||!memberProfile?.ageConfirmed||!cart.size||sending||promoBusy)return;const key=historyGeneration+':'+JSON.stringify(lines());if(referralAttempt===key)return;referralAttempt=key;promotion='code';promo=null;serverQuote=null;$('promoCode').value=linkedCode;render();applyPromo();});}
   let catalogSignature=null,catalogLoading=false,catalogLoadToken=0;
   const records = () => products.map(product => ({ ...product, priceCents: productPriceCents(product), published:isProductReady(product), bulkEligible: product.bulkEligible ?? true, compoundKey: product.compoundKey || product.name.toLowerCase() }));
   const lines = () => [...cart].map(([productId, quantity]) => ({productId, quantity}));
@@ -23,6 +28,8 @@ export function initCheckout({ products: initialProducts, getService, onCatalog 
     $('checkoutMode').textContent = siteSettings.previewCheckout ? 'Test checkout — no orders will be sent and no payment is due.' : 'Orders are submitted for manual payment. This website does not charge your card.';
     $('placeOrderButton').textContent = sending ? 'Please wait…' : siteSettings.previewCheckout ? 'Complete test checkout →' : serverQuote ? 'Submit order →' : 'Review current total →';
     $('placeOrderButton').disabled = sending || !cart.size || !user;
+    $('affiliateCartNotice').hidden=!(linkedCode&&promotion==='code'&&promo?.code===linkedCode);
+    $('affiliateCartNotice').textContent=linkedCode&&promo?.code===linkedCode?`Your affiliate discount ${linkedCode} is applied: ${promo.percentOff}% off eligible products. Your savings appear in the order summary. Sale exclusions may apply.`:'';
     $('codeControls').hidden = promotion !== 'code';
     $('firstOrderOption').hidden = !firstOrderEligible;
     document.querySelectorAll('input[name="promotion"]').forEach(input => { input.checked = input.value === promotion; });
@@ -58,7 +65,7 @@ export function initCheckout({ products: initialProducts, getService, onCatalog 
     const maximum = Number.isInteger(product.stockQuantity) ? Math.min(product.stockQuantity,100) : 100;
     const target = (cart.get(productId) || 0) + quantity;
     if (target > maximum) { $('cartFeedback').textContent = maximum === 0 ? 'This product is out of stock.' : `Only ${maximum} vials can be added for this product.`; return; }
-    cart.set(productId,target); saveCart();invalidate();
+    cart.set(productId,target); saveCart();invalidate();queueReferral();
     showCartFeedback(`✓ ${quantity > 1 ? quantity + ' × ' : ''}${product.name} ${product.strength} added to your cart.`);
     if(button){
       clearTimeout(button.cartResetTimer);button.textContent='Added ✓';button.classList.add('cart-added');
@@ -92,16 +99,17 @@ export function initCheckout({ products: initialProducts, getService, onCatalog 
   });
   document.querySelectorAll('input[name="promotion"]').forEach(input => input.addEventListener('change', () => {
     if (sending) return;
-    promotion = input.value; if (promotion !== 'code') promo = null;
+    referralChosen=true;promotion = input.value; if (promotion !== 'code') promo = null;
     $('promoMessage').textContent = '';$('promoMessage').classList.remove('success');invalidate();
   }));
-  $('promoCode').addEventListener('input', () => { if (!sending) {promo=null;serverQuote=null;render();$('promoMessage').textContent='';} });
-  $('applyPromoButton').addEventListener('click', async () => {
-    if (!cart.size || sending) return;
+  $('promoCode').addEventListener('input', () => { if (!sending) {referralChosen=true;promo=null;serverQuote=null;render();$('promoMessage').textContent='';} });
+  $('applyPromoButton').addEventListener('click',()=>{referralChosen=true;return applyPromo();});
+  async function applyPromo() {
+    if (!cart.size || sending || promoBusy) return;
     const code = $('promoCode').value.trim().toUpperCase();
     if (!/^[A-Z0-9_-]{1,30}$/.test(code)) { $('promoMessage').textContent='Enter a valid code.';return; }
     const generation = historyGeneration, signature = JSON.stringify(lines());
-    $('applyPromoButton').disabled=true;promo=null;serverQuote=null;$('promoMessage').classList.remove('success');
+    promoBusy=true;$('applyPromoButton').disabled=true;promo=null;serverQuote=null;$('promoMessage').classList.remove('success');
     try {
       if (siteSettings.previewCheckout) {
         const testCode=siteSettings.previewCodes.find(item=>item.code===code);
@@ -114,9 +122,9 @@ export function initCheckout({ products: initialProducts, getService, onCatalog 
       }
       $('promoMessage').textContent=`${code} applied. The first-order discount is not combined with this code.`;
       $('promoMessage').classList.add('success');
-    } catch(error) { $('promoMessage').textContent=error.message || 'Unable to validate this code.'; }
-    finally { $('applyPromoButton').disabled=false;render(); }
-  });
+    } catch(error) { if(generation!==historyGeneration)return;$('promoMessage').textContent=error.message || 'Unable to validate this code.'; }
+    finally { promoBusy=false;$('applyPromoButton').disabled=false;render();queueReferral(); }
+  }
   document.querySelectorAll('input[name="paymentMethod"]').forEach(input => input.addEventListener('change', () => {
     $('paymentInstructions').textContent='Payment instructions for your selected method will be provided in your order email. Do not send payment before receiving those instructions.';
   }));
@@ -178,12 +186,12 @@ export function initCheckout({ products: initialProducts, getService, onCatalog 
     const becameMember=memberProfile?.ageConfirmed!==true && nextProfile?.ageConfirmed===true;
     user=nextUser;memberProfile=nextProfile;
     if(changed){
-      historyGeneration++;catalogLoadToken++;catalogLoading=false;catalogSignature=null;cart=new Map();promo=null;serverQuote=null;promotion='first';firstOrderEligible=true;
+      historyGeneration++;catalogLoadToken++;catalogLoading=false;catalogSignature=null;referralChosen=false;referralAttempt='';cart=new Map();promo=null;serverQuote=null;promotion='first';firstOrderEligible=true;
       clearTimeout(cartFeedbackTimer);$('checkoutForm').reset();$('checkoutResult').hidden=true;$('cartFeedback').textContent='';feedback('');
       if(user){try{const saved=JSON.parse(sessionStorage.getItem(savedKey()) || '[]');for(const line of saved){if((!siteSettings.previewCheckout || products.some(product=>product.id===line.productId&&isProductReady(product)))&&typeof line.productId==='string'&&Number.isInteger(line.quantity)&&line.quantity>0&&line.quantity<=100)cart.set(line.productId,line.quantity);}}catch{}}
     }
     if(user && !$('shippingName').value)$('shippingName').value=nextProfile?.name || user.displayName || '';
-    render();
+    render();queueReferral();
     if((changed || becameMember) && user && memberProfile?.ageConfirmed)loadHistory();
     if(!siteSettings.previewCheckout && user && memberProfile?.ageConfirmed && (changed || becameMember))refreshCatalog(true);
   }
@@ -201,7 +209,7 @@ export function initCheckout({ products: initialProducts, getService, onCatalog 
       for(const id of cart.keys())if(!products.some(p=>p.id===id&&isProductReady(p)))cart.delete(id);
       firstOrderEligible=stats.firstOrderClaimed!==true&&!(stats.submittedOrderCount>0)&&!(stats.paidOrderCount>0);
       if(!firstOrderEligible&&promotion==='first')promotion='none';
-      onCatalog(products);saveCart();render();
+      onCatalog(products);saveCart();render();queueReferral();
     }catch(error){
       if(initial&&generation===historyGeneration){products=[];cart.clear();onCatalog([]);render();$('cartFeedback').textContent='The catalog is unavailable. Please try again later.';}
     }finally{if(token===catalogLoadToken)catalogLoading=false;}

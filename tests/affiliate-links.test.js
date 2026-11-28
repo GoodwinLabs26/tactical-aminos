@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {normalizeReferral,affiliateLink,captureReferral} from '../affiliate-links.js';
+const storage=()=>{const m=new Map();return {getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};};
+test('affiliate links use the production store and only a normalized public code',()=>{assert.equal(affiliateLink(' mark10 '),'https://www.tacticalaminos.com/?ref=MARK10#shop');for(const bad of ['<script>','a'.repeat(31),'x@y','']){assert.equal(normalizeReferral(bad),null);assert.throws(()=>affiliateLink(bad));}});
+test('referral survives signup navigation, expires at 30 days and latest valid link wins',()=>{const s=storage(),now=1000;assert.equal(captureReferral({search:'?ref=mark10',storage:s,now}),'MARK10');assert.equal(captureReferral({storage:s,now:now+1}),'MARK10');assert.equal(captureReferral({search:'?ref=next',storage:s,now:now+2}),'NEXT');assert.equal(captureReferral({storage:s,now:now+2+30*86400000}),null);});
+test('malformed links do not replace saved codes; corrupt storage and blocked storage are safe',()=>{const s=storage();captureReferral({search:'?ref=GOOD',storage:s,now:1000});assert.equal(captureReferral({search:'?ref=%3Cscript%3E',storage:s,now:1001}),'GOOD');assert.equal(captureReferral({search:'?ref=GOOD',storage:{setItem(){throw Error();}},now:1000}),'GOOD');assert.equal(captureReferral({storage:{getItem(){return '{';}}}),null);});
