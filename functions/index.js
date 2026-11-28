@@ -145,3 +145,5 @@ export {liveOrders,liveProducts,liveCustomers,liveCodes,liveAffiliates,liveNotic
 export {promotionsAdmin,promotionUnsubscribe,sendPromotionQueue,addSignupEmailContact} from './promotions.js';
 
 export {manageSales,currentSales} from './sales-functions.js';
+
+export {sendContactMessage} from './contact-functions.js';

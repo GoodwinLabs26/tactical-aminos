@@ -75,3 +75,5 @@ export async function removeAddress() {
 export const getProductCoa = async productId => (await httpsCallable(functions,'getProductCoa')({productId})).data;
 
 export const getCurrentSales = async () => (await httpsCallable(functions, 'currentSales')({})).data;
+
+export const sendContactMessage = async input => (await httpsCallable(functions, 'sendContactMessage')(input)).data;

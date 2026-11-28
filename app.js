@@ -1,3 +1,4 @@
+import {initContactForm} from './contact-form.js';
 import {initSaleAnnouncements} from './sales-storefront.js';
 import { loadProductCoa, resetCoaPreview } from './product-coa.js';
 import { initAccountSettings } from './account-settings.js';
@@ -318,3 +319,5 @@ renderProducts();
 route();
 
 initSaleAnnouncements({getService:requireService,onRefresh:()=>checkoutController?.refreshCatalog?.()});
+
+initContactForm({getService:requireService});
