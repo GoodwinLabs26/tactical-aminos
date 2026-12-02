@@ -71,7 +71,7 @@ export function createOrderService({ store, timestamp, now = () => Date.now() })
         const paymentInstructions = {
           method: customer.paymentMethod,
           handle: customer.paymentMethod === 'venmo' ? data.settings.venmoHandle : data.settings.paypalHandle,
-          note: 'When sending payment, please add 🍕 only in the payment note or memo field.'
+          note: 'DO NOT TYPE PEPTIDES OR NAMES OF PRODUCTS IN THE NOTES SECTION. Just type the word PIZZA.'
         };
         const { firstOrderEligible, promo, quoteId, ...totals } = quote;
         transaction.set(`orders/${orderId}`, {

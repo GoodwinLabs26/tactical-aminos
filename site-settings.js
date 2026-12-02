@@ -6,6 +6,6 @@ export const siteSettings = {
   venmoHandle: '@Mark-Williams-1389',
   paypalHandle: 'tacticalaminos@gmail.com',
   paypalMerchantId: 'UFYAF6QJ57VLN',
-  paymentNote: 'When sending payment, please add 🍕 only in the payment note or memo field.',
+  paymentNote: 'DO NOT TYPE PEPTIDES OR NAMES OF PRODUCTS IN THE NOTES SECTION. Just type the word PIZZA.',
   previewCodes: [{ code: 'TEST10', percentOff: 10, active: true }]
 };

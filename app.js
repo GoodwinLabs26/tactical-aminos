@@ -1,3 +1,4 @@
+import {initStoreChat} from './store-chat.js';
 import {initContactForm} from './contact-form.js';
 import {initSaleAnnouncements} from './sales-storefront.js';
 import { loadProductCoa, resetCoaPreview } from './product-coa.js';
@@ -321,3 +322,5 @@ route();
 initSaleAnnouncements({getService:requireService,onRefresh:()=>checkoutController?.refreshCatalog?.()});
 
 initContactForm({getService:requireService});
+
+initStoreChat();

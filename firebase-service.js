@@ -77,3 +77,4 @@ export const getProductCoa = async productId => (await httpsCallable(functions,'
 export const getCurrentSales = async () => (await httpsCallable(functions, 'currentSales')({})).data;
 
 export const sendContactMessage = async input => (await httpsCallable(functions, 'sendContactMessage')(input)).data;
+

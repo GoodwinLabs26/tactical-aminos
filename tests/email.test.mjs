@@ -76,7 +76,7 @@ test('customer payment email includes only the selected payment method account',
  for(const [method,handle,other] of [['venmo','@selected-venmo','PayPal'],['paypal','selected-paypal@example.com','Venmo']]){
   const order=structuredClone(sampleOrder);order.paymentMethod=method;order.paymentInstructions={method,handle};
   const customer=renderOrderEmails(order,{test:true})[0];
-  assert.ok(customer.text.includes(handle));assert.ok(customer.html.includes(handle));assert.ok(!customer.text.includes(other));assert.ok(!customer.html.includes(other));
+  assert.ok(customer.text.includes(PAYMENT_NOTE));assert.ok(customer.html.includes(PAYMENT_NOTE));assert.match(customer.text,/DO NOT TYPE PEPTIDES OR NAMES OF PRODUCTS IN THE NOTES SECTION/);assert.match(customer.text,/Just type the word PIZZA\./);assert.doesNotMatch(customer.text,/🍕/);assert.ok(customer.text.includes(handle));assert.ok(customer.html.includes(handle));assert.ok(!customer.text.includes(other));assert.ok(!customer.html.includes(other));
  }
 });
 
