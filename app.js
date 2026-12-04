@@ -63,6 +63,9 @@ function authError(error) {
     'auth/operation-not-allowed': 'Email/password sign-in is not enabled yet. Please contact Tactical Aminos.',
     'auth/unauthorized-domain': 'This website address needs to be authorized in Firebase Authentication.',
     'auth/too-many-requests': 'Too many attempts. Please wait a few minutes and try again.',
+    'functions/unavailable': 'Unable to request a reset right now. Please try again shortly or contact Tactical Amino.',
+    'functions/invalid-argument': 'Please enter a valid email address.',
+    'functions/resource-exhausted': 'Too many attempts. Please wait before trying again.',
     'auth/network-request-failed': 'Unable to connect. Check your internet connection and try again.',
     'permission-denied': 'Your account is signed in, but the member profile could not be saved or read. Please contact Tactical Aminos.',
     'unavailable': 'The account database is temporarily unavailable. Please try again.'

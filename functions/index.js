@@ -149,3 +149,5 @@ export {manageSales,currentSales} from './sales-functions.js';
 export {sendContactMessage} from './contact-functions.js';
 
 
+
+export {requestPasswordReset,adminPasswordReset} from './password-reset-functions.js';

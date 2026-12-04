@@ -180,8 +180,8 @@ if(demo){liveStatus('Practice mode — live updates off.');$('practiceBanner').h
 else{
   $('loginPanel').hidden=false;
   try{
-    auth=await import('./firebase-service.js');api=await import('./admin-api.js');
-    auth.watchSession(async next=>{stopLiveUpdates();dirtyForms.clear();$('discardLiveEdits').hidden=true;sessionGeneration++;reportsController.reset();promotionsController.reset();salesController.reset();const generation=sessionGeneration;user=next;data=null;busy=false;stockFeedback.clear();$('dashboard').hidden=true;$('actionDialog').close();pendingAction=null;resetCode();$('adminPassword').value='';$('signOut').hidden=!user;$('loginPanel').hidden=!!user;message('');if(user){try{await refresh();await startLiveUpdates();}catch(error){if(generation===sessionGeneration)message(error.code==='functions/permission-denied'?'This account does not have admin access. Sign out and use the configured admin account.':'The admin backend is not connected yet, or could not be reached. Complete the setup in ADMIN-SETUP.md, then refresh.');}}});
+    auth=await import('./firebase-service.js');api=await import('./admin-api.js?v=password-reset-2');
+    auth.watchSession(async next=>{stopLiveUpdates();dirtyForms.clear();$('discardLiveEdits').hidden=true;sessionGeneration++;$('customerResetForm').reset();$('customerResetMessage').textContent='';reportsController.reset();promotionsController.reset();salesController.reset();const generation=sessionGeneration;user=next;data=null;busy=false;stockFeedback.clear();$('dashboard').hidden=true;$('actionDialog').close();pendingAction=null;resetCode();$('adminPassword').value='';$('signOut').hidden=!user;$('loginPanel').hidden=!!user;message('');if(user){try{await refresh();await startLiveUpdates();}catch(error){if(generation===sessionGeneration)message(error.code==='functions/permission-denied'?'This account does not have admin access. Sign out and use the configured admin account.':'The admin backend is not connected yet, or could not be reached. Complete the setup in ADMIN-SETUP.md, then refresh.');}}});
   }catch(error){message('Unable to connect to Firebase. Check your connection and refresh.');}
 }
 
@@ -249,7 +249,7 @@ $('adminForgotPassword').addEventListener('click', async () => {
       status.textContent = 'If an account exists for that email, a password-reset link will be sent. Check Inbox and Spam.';
       status.classList.add('success');
     } else {
-      status.textContent = error.code === 'auth/too-many-requests'
+      status.textContent = ['auth/too-many-requests','functions/resource-exhausted'].includes(error.code)
         ? 'Too many attempts. Please wait before trying again.'
         : 'Unable to request a reset email. Please try again shortly.';
     }
@@ -257,3 +257,16 @@ $('adminForgotPassword').addEventListener('click', async () => {
     button.disabled = false;
   }
 });
+
+async function customerPasswordRecovery(action){
+ const form=$('customerResetForm'),email=$('customerResetEmail'),status=$('customerResetMessage');
+ email.value=email.value.trim();if(!form.reportValidity()||busy)return;
+ if(demo){status.textContent='Password recovery is unavailable in practice mode.';return;}
+ if(action==='send'&&!window.confirm('Send a password-reset email to '+email.value+'?'))return;
+ const generation=sessionGeneration;lock(true);status.textContent=action==='status'?'Checking delivery…':'Sending reset…';
+ try{const result=await (await import('./admin-api.js?v=reset-recovery-3')).adminPasswordReset({email:email.value,action});if(generation===sessionGeneration)status.textContent=result.message;}
+ catch(error){if(generation===sessionGeneration)status.textContent=error.message||'Unable to complete this request.';}
+ finally{if(generation===sessionGeneration)lock(false);}
+}
+$('customerResetForm').addEventListener('submit',event=>{event.preventDefault();customerPasswordRecovery('send');});
+$('customerResetStatus').addEventListener('click',()=>customerPasswordRecovery('status'));
