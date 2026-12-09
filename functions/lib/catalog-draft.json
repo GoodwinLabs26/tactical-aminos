@@ -628,18 +628,41 @@
   },
   {
     "id": "starter-pack",
-    "name": "Starter Pack",
-    "strength": "10mL BAC + needle supplies",
+    "name": "Tactical Aminos Research Starter Pack",
+    "strength": "10mL BAC + 12 × 32G 1mL syringes",
     "price": 15,
     "category": "supplies",
-    "pendingDetails": [
-      "Needle type and quantity"
-    ],
     "priceCents": 1500,
-    "compoundKey": "starter pack",
+    "compoundKey": "tactical aminos research starter pack",
     "bulkEligible": true,
     "stockQuantity": 0,
     "lowStockThreshold": 10,
-    "published": false
+    "published": true
+  },
+  {
+    "id": "recon-station",
+    "name": "Ultimate Recon Station™",
+    "strength": "Research workspace organizer",
+    "price": 20,
+    "category": "supplies",
+    "priceCents": 2000,
+    "compoundKey": "ultimate recon station™",
+    "bulkEligible": true,
+    "stockQuantity": 0,
+    "lowStockThreshold": 10,
+    "published": true
+  },
+  {
+    "id": "ara-290-10",
+    "name": "ARA-290",
+    "strength": "10mg",
+    "price": 49,
+    "category": "compounds",
+    "priceCents": 4900,
+    "compoundKey": "ara-290",
+    "bulkEligible": true,
+    "stockQuantity": 0,
+    "lowStockThreshold": 10,
+    "published": true
   }
 ]

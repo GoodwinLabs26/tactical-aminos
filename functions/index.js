@@ -1,3 +1,4 @@
+import {confirmedStarterPatch} from './catalog-refresh.js';
 import { createHash } from 'node:crypto';
 import { defineSecret, defineString } from 'firebase-functions/params';
 import { onDocumentUpdated } from 'firebase-functions/v2/firestore';
@@ -54,16 +55,23 @@ export const initializeDraftCatalog = onCall(options, async request => {
   const ids = new Set(existing.docs.map(document => document.id));
   const settings = await read('config/store');
   const batch = db.batch();
-  let created=0;
+  let created=0,updated=0;
   for (const product of draftProducts) {
-    if(ids.has(product.id))continue;
+    if(ids.has(product.id)){
+      if(product.id==='starter-pack'){
+        const current=existing.docs.find(document=>document.id===product.id).data();
+        const patch=confirmedStarterPatch(product,current);
+        if(patch){batch.update(db.doc(`products/${product.id}`),patch);updated++;}
+      }
+      continue;
+    }
     const { id, price, ...record } = product;
     batch.create(db.doc(`products/${id}`), record);
     created++;
   }
   if(!settings)batch.create(db.doc('config/store'),{checkoutEnabled:false,venmoHandle:'@Mark-Williams-1389',paypalHandle:'tacticalaminos@gmail.com',paypalMerchantId:'UFYAF6QJ57VLN'});
-  if(created || !settings)await batch.commit();
-  return { created, message:'Draft catalog prepared with zero stock. Ordering remains off until actual inventory and store settings are ready.' };
+  if(created || updated || !settings)await batch.commit();
+  return { created, updated, message:`Catalog updated: ${created} new products, ${updated} existing listings updated. New products start at zero stock. Existing stock and store settings were preserved.` };
 });
 
 // All admin operations verify the one configured admin on the server.

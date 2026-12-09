@@ -364,13 +364,24 @@ export const products = [
   },
   {
     "id": "starter-pack",
-    "name": "Starter Pack",
-    "strength": "10mL BAC + needle supplies",
+    "name": "Tactical Aminos Research Starter Pack",
+    "strength": "10mL BAC + 12 × 32G 1mL syringes",
     "price": 15,
-    "category": "supplies",
-    "pendingDetails": [
-      "Needle type and quantity"
-    ]
+    "category": "supplies"
+  },
+  {
+    "id": "recon-station",
+    "name": "Ultimate Recon Station™",
+    "strength": "Research workspace organizer",
+    "price": 20,
+    "category": "supplies"
+  },
+  {
+    "id": "ara-290-10",
+    "name": "ARA-290",
+    "strength": "10mg",
+    "price": 49,
+    "category": "compounds"
   }
 ];
 
@@ -1160,15 +1171,110 @@ export const productFamilies = [
   },
   {
     "id": "starter-pack",
-    "name": "Starter Pack",
+    "name": "Tactical Aminos Research Starter Pack",
     "variantIds": [
       "starter-pack"
     ],
-    "image": "assets/starter-pack-product.png",
-    "description": "Includes one Tactical Aminos 10mL BAC Water vial and needle supplies. Needle type and exact quantity are awaiting confirmation. The image is illustrative; this pack is unavailable to order until the contents are confirmed."
+    "image": "assets/research-starter-pack.webp",
+    "description": "Includes one Tactical Aminos 10mL BAC Water vial and twelve 32G precision syringes with 1mL (100-unit) capacity.",
+    "subtitle": "Essential Supplies. Precision Equipment. One Convenient Package.",
+    "descriptionParagraphs": [
+      "Keep your research workspace stocked with the Tactical Aminos Research Starter Pack. This convenient bundle combines our 10mL BAC water with 12 fine-gauge syringes, eliminating the need to source your research accessories separately.",
+      "Whether you’re establishing a new laboratory workspace or replenishing your existing supplies, the Tactical Aminos Research Starter Pack keeps your essential equipment within reach."
+    ],
+    "sections": [
+      {
+        "title": "1 × Tactical Aminos BAC Water — 10mL",
+        "items": [
+          "10mL vial of bacteriostatic water",
+          "Designed for laboratory research applications",
+          "Sealed vial with protective flip-top cap",
+          "Signature Tactical Aminos branding"
+        ]
+      },
+      {
+        "title": "12 × 32G Precision Syringes",
+        "items": [
+          "Ultra-fine 32-gauge needles",
+          "1mL (100-unit) capacity per syringe",
+          "Clearly marked measurement graduations",
+          "Transparent barrel for easy visibility",
+          "Protective orange caps",
+          "Single-use design"
+        ]
+      },
+      {
+        "title": "Why Choose the Research Starter Pack?",
+        "items": [
+          "Convenience: Essential research accessories in one package.",
+          "Precision: Fine-gauge needles and clearly marked measurement increments.",
+          "Organization: A convenient addition to your Ultimate Recon Station.",
+          "Value: Bundle your research supplies in one purchase."
+        ]
+      }
+    ],
+    "researchTagline": "Equip Your Research. Elevate Your Standards. | TACTICAL AMINOS · SCIENCE • STRATEGY • PERFORMANCE",
+    "researchDisclaimer": "For laboratory research use only. Not for human or animal administration or consumption."
+  },
+  {
+    "id": "recon-station",
+    "name": "Ultimate Recon Station™",
+    "variantIds": [
+      "recon-station"
+    ],
+    "image": "assets/recon-station.webp",
+    "subtitle": "Precision. Organization. Mission Ready.",
+    "description": "A purpose-built, all-in-one organization system designed to bring order, efficiency, and functionality to your research environment.",
+    "descriptionParagraphs": [
+      "Upgrade your research workspace with the Tactical Aminos Ultimate Recon Station™ — a purpose-built, all-in-one organization system designed to bring order, efficiency, and functionality to your research environment.",
+      "No more scattered supplies, misplaced caps, tipping vials, or cluttered countertops. Everything has a designated position, keeping your workspace organized and your supplies within reach.",
+      "Designed with a tactical mindset, this station combines functionality with the signature Tactical Aminos black, blue, and white aesthetic.",
+      "SMALL FOOTPRINT. BIG CAPABILITY. At approximately 9.5 × 9.8 inches, the Ultimate Recon Station delivers an impressive amount of organization without taking over your workspace.",
+      "Whether you’re establishing your first research station or upgrading your existing setup, this is the organizational accessory your workspace has been missing.",
+      "Everything in its place. Everything within reach. Upgrade your workspace for just $20. Organize with purpose. Operate with precision."
+    ],
+    "sections": [
+      {
+        "title": "Built With Purpose",
+        "items": [
+          "Four Numbered Vial Bays — Keep multiple research vials upright, separated, and organized.",
+          "Twist-Lock Center Tower — Removable tower with an integrated locking mechanism.",
+          "Dedicated Syringe Storage — Convenient storage for your research supplies.",
+          "3mL Cartridge Storage — Dedicated compartment for packaged refill cartridges.",
+          "Alcohol Pad Dispenser — Designed to accommodate approximately 18 standard 49mm alcohol pads.",
+          "Dual-Size BAC Holder — Designed to accommodate both 10mL and 30mL vials.",
+          "Integrated Cartridge Post — Recessed into the center tower for a streamlined design.",
+          "Four Luer Cap Holders — Dedicated positions for small caps.",
+          "Syringe Resting Cradles — Keep supplies from rolling across your workspace.",
+          "Integrated Cap Catch — A designated area for loose vial caps.",
+          "Modular Construction — Interlocking components with concealed connections.",
+          "PETG Construction — 3D-printed polymer construction with a premium tactical finish."
+        ]
+      }
+    ],
+    "researchTagline": "TACTICAL AMINOS | SCIENCE • STRATEGY • PERFORMANCE | TacticalAminos.com",
+    "researchDisclaimer": "Designed for research workspace organization only. Not a sterile preparation surface or medical device. Accessories, vials, syringes, cartridges, alcohol pads, and other supplies pictured are for illustration and are not included. Compatibility may vary by manufacturer."
+  },
+  {
+    "id": "ara-290",
+    "name": "ARA-290",
+    "variantIds": [
+      "ara-290-10"
+    ],
+    "image": "assets/ara-290-10.webp",
+    "subtitle": "Advanced Nerve Regeneration & Cellular Repair Research Peptide",
+    "description": "ARA-290 (Cibinetide) is an advanced synthetic 11-amino-acid peptide engineered to investigate neuroprotection, tissue repair, and inflammatory regulation.",
+    "descriptionParagraphs": [
+      "ARA-290 (Cibinetide) is an advanced synthetic 11-amino-acid peptide engineered to investigate neuroprotection, tissue repair, and inflammatory regulation. Derived from the helix-B region of erythropoietin (EPO), its specialized molecular structure is designed to selectively activate the innate repair receptor (IRR), an EPOR/CD131 receptor complex associated with cellular protection and regenerative signaling, without stimulating the red blood cell production characteristic of traditional EPO activity.",
+      "Through its interaction with the innate repair receptor and downstream cellular signaling pathways, ARA-290 is investigated for its potential influence on peripheral nerve regeneration, small-fiber neuropathy, inflammatory cytokine regulation, and tissue recovery mechanisms. Early clinical research has explored its effects on nerve fiber density and neuropathic symptoms, while preclinical investigations have examined its role in reducing cellular injury and supporting tissue resilience. Its distinctive receptor-targeting properties provide researchers with a sophisticated platform for exploring neurological repair, neuroinflammation, cellular protection, and regenerative biology."
+    ],
+    "researchTagline": "TACTICAL AMINOS | Precision Compounds. Advanced Research.",
+    "researchDisclaimer": "For laboratory research use only. Not intended for human or veterinary use."
   }
 ];
 
 export function productPackageUnit(productId) {
+  if(productId==='recon-station')return 'station';
+  if(productId==='starter-pack')return 'pack';
   return productId.startsWith('slupp-') ? 'bottle' : 'vial';
 }
