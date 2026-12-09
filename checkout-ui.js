@@ -64,7 +64,7 @@ export function initCheckout({ products: initialProducts, getService, onCatalog 
     if(!isProductReady(product)){$('cartFeedback').textContent='This product needs confirmed details before it can be ordered.';return;}
     const maximum = Number.isInteger(product.stockQuantity) ? Math.min(product.stockQuantity,100) : 100;
     const target = (cart.get(productId) || 0) + quantity;
-    if (target > maximum) { $('cartFeedback').textContent = maximum === 0 ? 'This product is out of stock.' : `Only ${maximum} vials can be added for this product.`; return; }
+    if (target > maximum) { $('cartFeedback').textContent = maximum === 0 ? 'This product is out of stock.' : `Only ${maximum} ${productPackageUnit(product.id)}${maximum===1?'':'s'} can be added for this product.`; return; }
     cart.set(productId,target); saveCart();invalidate();queueReferral();
     showCartFeedback(`✓ ${quantity > 1 ? quantity + ' × ' : ''}${product.name} ${product.strength} added to your cart.`);
     if(button){
