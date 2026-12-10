@@ -1,3 +1,4 @@
+import {initHomeStorefront,initCoaLibrary} from './home-storefront.js';
 import {initStoreChat} from './store-chat.js';
 import {initContactForm} from './contact-form.js';
 import {initSaleAnnouncements} from './sales-storefront.js';
@@ -14,13 +15,14 @@ const selectedVariants=new Map();
 let products = siteSettings.previewCheckout ? previewProducts : [];
 let checkoutController;
 let accountSettings;
+let homeController,coaController;
 
 const $ = id => document.getElementById(id);
 const escape = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 const money = value => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
 let service, serviceError, currentUser = null, profile = null, authMode = 'signin', sessionReady = false, busy = false, profileError = null, category = 'all';
 let sessionGeneration = 0;
-const views = ['home', 'auth', 'age', 'shop', 'about', 'contact', 'account', 'cart', 'calculator'];
+const views = ['home', 'auth', 'age', 'shop', 'about', 'contact', 'account', 'cart', 'calculator', 'coa'];
 let wantedRoute = 'shop';
 const firebaseReady = import('./firebase-service.js').then(module => {
   service = module;
@@ -46,7 +48,7 @@ const firebaseReady = import('./firebase-service.js').then(module => {
 }).catch(error => {
   serviceError = error;
   sessionReady = true;
-  if (['#shop','#account','#auth','#cart'].includes(location.hash)) route();
+  if (['#shop','#account','#auth','#cart','#coa'].includes(location.hash)) route();
   return null;
 });
 
@@ -79,14 +81,16 @@ function message(id, text, success = false) {
 function showView(view) {
   for (const key of views) $(key + 'View').hidden = key !== view;
   document.querySelectorAll('[data-route]').forEach(link => link.classList.toggle('active', link.dataset.route === view));
-  const titles = { home: 'Research. Innovation. Results.', auth: 'Member access', shop: 'Research catalog', about: 'About', contact: 'Contact', account: 'My account', age: 'Member confirmation', cart:'Cart & checkout', calculator:'Research calculator' };
+  const titles = { home: 'Research. Innovation. Results.', auth: 'Member access', shop: 'Research catalog', about: 'About', contact: 'Contact', account: 'My account', age: 'Member confirmation', cart:'Cart & checkout', coa:'Lab results / COAs', calculator:'Research calculator' };
   document.title = `Tactical Aminos | ${titles[view]}`;
+  homeController?.viewChanged(view);
+  if(view!=='coa')coaController?.close();
   if (view === 'cart') checkoutController?.render();
   if (view === 'account') checkoutController?.loadHistory();
 }
 function route() {
   const key = location.hash.slice(1) || 'home';
-  if (['shop', 'account', 'cart'].includes(key)) {
+  if (['shop', 'account', 'cart', 'coa'].includes(key)) {
     wantedRoute = key;
     if (!sessionReady) { showView('auth'); message('authMessage', 'Connecting to your account…'); return; }
     if (!currentUser) { showView('auth'); message('authMessage', serviceError ? authError(serviceError) : ''); return; }
@@ -107,6 +111,8 @@ function updateAccount() {
   $('accountName').textContent = profile?.name || currentUser?.displayName || 'member';
   $('accountEmail').textContent = currentUser?.email || '';
   checkoutController?.updateSession(currentUser, profile);
+  updateHomeAndReports();
+  if(!currentUser)$('productDialog').close();
   accountSettings?.updateSession(currentUser);
 }
 function setAuthMode(mode) {
@@ -237,7 +243,12 @@ function strengthButtons(group,selected,dialog=false){
   if(group.variants.length<2)return '';
   return `<div class="variant-options" role="group" aria-label="Choose ${escape(group.name)} vial strength">${group.variants.map(product=>`<button type="button" class="variant-button ${selected.id===product.id?'selected':''}" data-variant-id="${escape(product.id)}" data-family-id="${escape(group.id)}" ${dialog?'data-dialog-variant="true"':''} aria-pressed="${selected.id===product.id}" aria-label="${escape(group.name)} ${escape(product.strength)}${!isProductReady(product)?' — '+productPendingLabel(product):product.stockQuantity===0?' — out of stock':''}">${escape(product.strength)}${!isProductReady(product)?`<small>${productPendingLabel(product)}</small>`:product.stockQuantity===0?'<small>Out of stock</small>':''}</button>`).join('')}</div>`;
 }
+function updateHomeAndReports(){
+ const member=!!(currentUser&&profile?.ageConfirmed&&profile?.researchOnlyAccepted);
+ homeController?.update(products,member);coaController?.update(products,member);
+}
 function renderProducts() {
+  updateHomeAndReports();
   const query=$('productSearch').value.trim().toLowerCase();
   const filtered=groupProducts(products).map(group=>({group,matching:matchingVariants(group,{category,query})})).filter(({matching})=>matching.length);
   const sort=$('productSort').value||'name';
@@ -315,6 +326,11 @@ checkoutController = initCheckout({ products, getService: requireService, onCata
 if (!siteSettings.previewCheckout) {
   document.querySelector('.catalog-note').innerHTML='<strong>Member catalog</strong><span>Prices and availability are checked again when you submit your order.</span>';
 }
+homeController=initHomeStorefront({openProduct:id=>{
+ if(!currentUser||!profile?.ageConfirmed||!profile?.researchOnlyAccepted){location.hash='shop';route();return;}
+ renderProductDialog(id);$('productDialog').showModal();
+}});
+coaController=initCoaLibrary({getService:requireService,onRefresh:async()=>{const result=await (await requireService()).getLiveCatalog();return result.products;}});
 accountSettings = initAccountSettings({ getService: requireService });
 if (currentUser) accountSettings.updateSession(currentUser);
 initCalculator();

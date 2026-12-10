@@ -33,6 +33,8 @@ for(const referral of ['', '?ref=TEST10'])test('account gate, cart, discounts an
   assert.match(el('accountButton').textContent,/Member sign in/);
   context.location.hash='#calculator';await pause();
   assert.equal(el('calculatorView').hidden,false);assert.equal(el('authView').hidden,true);
+  context.location.hash='#coa';await pause();
+  assert.equal(el('authView').hidden,false);assert.equal(el('coaView').hidden,true);
   context.location.hash='#about';await pause();
   assert.equal(el('aboutView').hidden,false);assert.equal(el('memberNav').hidden,true);
   await openShop[0].listeners.click();await pause();assert.equal(el('authView').hidden,false);assert.equal(el('shopView').hidden,true);

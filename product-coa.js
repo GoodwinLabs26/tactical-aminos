@@ -1,7 +1,7 @@
 let activeUrl=null,generation=0;
 export function resetCoaPreview(){generation++;if(activeUrl)URL.revokeObjectURL(activeUrl);activeUrl=null;}
-export async function loadProductCoa(button,getService){
-  const result=document.getElementById('productCoaResult');resetCoaPreview();const token=generation;
+export async function loadProductCoa(button,getService,resultElement){
+  const result=resultElement||document.getElementById('productCoaResult');resetCoaPreview();const token=generation;
   button.disabled=true;result.textContent='Loading COA…';
   try{
     const api=await getService();if(token!==generation)return;
@@ -23,5 +23,5 @@ export async function loadProductCoa(button,getService){
     const link=document.createElement('a');link.href=activeUrl;link.target='_blank';link.rel='noopener noreferrer';link.className='button';link.textContent='Open COA';result.append(link);
     const download=document.createElement('a');download.href=activeUrl;download.download='COA-'+button.dataset.loadCoa+'.'+extension;download.textContent='Download COA';download.style.marginLeft='16px';result.append(download);
   }catch{if(token===generation)result.textContent='Unable to load this COA. Please try again or contact us.';}
-  finally{if(token===generation)button.disabled=false;}
+  finally{button.disabled=false;}
 }
